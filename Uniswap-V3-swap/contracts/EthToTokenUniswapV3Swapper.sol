@@ -100,43 +100,6 @@ contract EthToTokenUniswapV3Swapper {
         emit EthSwappedForToken(msg.sender, msg.value, tokenAddress, amountOut);
     }
 
-    /// @notice Swap an exact amount of token for ETH via Uniswap V3.
-    /// @dev Token -> WETH swap; contract unwraps WETH and sends ETH to msg.sender.
-    /// @param tokenAddress Token to sell
-    /// @param amountIn Amount of tokens to swap
-    /// @param minEthOut Minimum ETH out (slippage)
-    function swapTokenForETH(
-        address tokenAddress,
-        uint256 amountIn,
-        uint256 minEthOut
-    ) external returns (uint256 ethOut) {
-        require(amountIn > 0, "No tokens sent");
-        require(tokenAddress != address(0), "Invalid token address");
-        require(tokenAddress != address(WETH), "Use wrap for WETH");
-
-        IERC20(tokenAddress).transferFrom(msg.sender, address(this), amountIn);
-        IERC20(tokenAddress).approve(address(swapRouter), amountIn);
-
-        uint256 wethOut = swapRouter.exactInputSingle(
-            ISwapRouter.ExactInputSingleParams({
-                tokenIn: tokenAddress,
-                tokenOut: address(WETH),
-                fee: POOL_FEE,
-                recipient: address(this),
-                amountIn: amountIn,
-                amountOutMinimum: minEthOut,
-                sqrtPriceLimitX96: 0
-            })
-        );
-
-        WETH.withdraw(wethOut);
-        (bool ok,) = msg.sender.call{value: wethOut}("");
-        require(ok, "ETH transfer failed");
-        ethOut = wethOut;
-
-        emit TokenSwappedForEth(msg.sender, tokenAddress, amountIn, ethOut);
-    }
-
     /// @notice Swap all caller's token balance for ETH.
     /// @param tokenAddress Token to sell
     /// @param minEthOut Minimum ETH out
