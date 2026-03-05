@@ -26,7 +26,19 @@ interface ISwapRouter {
         uint160 sqrtPriceLimitX96;
     }
 
+    struct ExactInputParams {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
     function exactInputSingle(ExactInputSingleParams calldata params)
+        external
+        payable
+        returns (uint256 amountOut);
+
+    function exactInput(ExactInputParams calldata params)
         external
         payable
         returns (uint256 amountOut);
@@ -58,6 +70,14 @@ contract EthToTokenUniswapV3Swapper {
         address indexed tokenIn,
         uint256 amountIn,
         uint256 ethOut
+    );
+
+    event TokenSwappedForToken(
+        address indexed sender,
+        address indexed tokenIn,
+        uint256 amountIn,
+        address indexed tokenOut,
+        uint256 amountOut
     );
 
     /// @param _router Uniswap V3 SwapRouter (or SwapRouter02) address. Sepolia: 0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E
@@ -135,6 +155,48 @@ contract EthToTokenUniswapV3Swapper {
         ethOut = wethOut;
 
         emit TokenSwappedForEth(msg.sender, tokenAddress, amountIn, ethOut);
+    }
+
+    /// @notice Swap an exact amount of one ERC20 for another via Uniswap V3 (path: tokenIn -> WETH -> tokenOut).
+    /// @dev Uses exactInput with encoded path; both hops use POOL_FEE (0.30%).
+    /// @param tokenIn Token to sell
+    /// @param tokenOut Token to receive
+    /// @param amountIn Exact amount of tokenIn to swap
+    /// @param minAmountOut Minimum amount of tokenOut (slippage protection)
+    function swapTokenForToken(
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn,
+        uint256 minAmountOut
+    ) external returns (uint256 amountOut) {
+        require(amountIn > 0, "No tokens sent");
+        require(tokenIn != address(0), "Invalid tokenIn");
+        require(tokenOut != address(0), "Invalid tokenOut");
+        require(tokenIn != tokenOut, "Same token");
+        require(tokenIn != address(WETH) && tokenOut != address(WETH), "Use ETH swap for WETH");
+
+        IERC20(tokenIn).transferFrom(msg.sender, address(this), amountIn);
+        IERC20(tokenIn).approve(address(swapRouter), amountIn);
+
+        // path: tokenIn --(fee)--> WETH --(fee)--> tokenOut
+        bytes memory path = abi.encodePacked(
+            tokenIn,
+            POOL_FEE,
+            address(WETH),
+            POOL_FEE,
+            tokenOut
+        );
+
+        amountOut = swapRouter.exactInput(
+            ISwapRouter.ExactInputParams({
+                path: path,
+                recipient: msg.sender,
+                amountIn: amountIn,
+                amountOutMinimum: minAmountOut
+            })
+        );
+
+        emit TokenSwappedForToken(msg.sender, tokenIn, amountIn, tokenOut, amountOut);
     }
 
     receive() external payable {}
