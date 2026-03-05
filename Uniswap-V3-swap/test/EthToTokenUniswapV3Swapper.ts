@@ -75,4 +75,54 @@ describe("EthToTokenUniswapV3Swapper", function () {
       swapper.swapAllTokenForETH(await mockToken.getAddress(), 0),
     ).to.be.revertedWith("No tokens in wallet");
   });
+
+  const DUMMY_TOKEN_B = "0x0000000000000000000000000000000000000001";
+
+  it("reverts swapTokenForToken when amount is zero", async () => {
+    const Swapper = await ethers.getContractFactory("EthToTokenUniswapV3Swapper");
+    const swapper = await Swapper.deploy(ROUTER_ADDRESS, WETH_ADDRESS);
+    await expect(
+      swapper.swapTokenForToken(DUMMY_TOKEN_ADDRESS, DUMMY_TOKEN_B, 0, 0),
+    ).to.be.revertedWith("No tokens sent");
+  });
+
+  it("reverts swapTokenForToken when tokenIn is zero", async () => {
+    const Swapper = await ethers.getContractFactory("EthToTokenUniswapV3Swapper");
+    const swapper = await Swapper.deploy(ROUTER_ADDRESS, WETH_ADDRESS);
+    await expect(
+      swapper.swapTokenForToken(ethers.ZeroAddress, DUMMY_TOKEN_ADDRESS, 1n, 0),
+    ).to.be.revertedWith("Invalid tokenIn");
+  });
+
+  it("reverts swapTokenForToken when tokenOut is zero", async () => {
+    const Swapper = await ethers.getContractFactory("EthToTokenUniswapV3Swapper");
+    const swapper = await Swapper.deploy(ROUTER_ADDRESS, WETH_ADDRESS);
+    await expect(
+      swapper.swapTokenForToken(DUMMY_TOKEN_ADDRESS, ethers.ZeroAddress, 1n, 0),
+    ).to.be.revertedWith("Invalid tokenOut");
+  });
+
+  it("reverts swapTokenForToken when same token", async () => {
+    const Swapper = await ethers.getContractFactory("EthToTokenUniswapV3Swapper");
+    const swapper = await Swapper.deploy(ROUTER_ADDRESS, WETH_ADDRESS);
+    await expect(
+      swapper.swapTokenForToken(DUMMY_TOKEN_ADDRESS, DUMMY_TOKEN_ADDRESS, 1n, 0),
+    ).to.be.revertedWith("Same token");
+  });
+
+  it("reverts swapTokenForToken when tokenIn is WETH", async () => {
+    const Swapper = await ethers.getContractFactory("EthToTokenUniswapV3Swapper");
+    const swapper = await Swapper.deploy(ROUTER_ADDRESS, WETH_ADDRESS);
+    await expect(
+      swapper.swapTokenForToken(WETH_ADDRESS, DUMMY_TOKEN_ADDRESS, 1n, 0),
+    ).to.be.revertedWith("Use ETH swap for WETH");
+  });
+
+  it("reverts swapTokenForToken when tokenOut is WETH", async () => {
+    const Swapper = await ethers.getContractFactory("EthToTokenUniswapV3Swapper");
+    const swapper = await Swapper.deploy(ROUTER_ADDRESS, WETH_ADDRESS);
+    await expect(
+      swapper.swapTokenForToken(DUMMY_TOKEN_ADDRESS, WETH_ADDRESS, 1n, 0),
+    ).to.be.revertedWith("Use ETH swap for WETH");
+  });
 });
