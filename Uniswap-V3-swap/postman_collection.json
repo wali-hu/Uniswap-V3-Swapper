@@ -45,6 +45,25 @@
       "response": []
     },
     {
+      "name": "Token to Token Swap",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token_in\": \"{{TOKEN_A}}\",\n  \"token_out\": \"{{TOKEN_B}}\",\n  \"amount_in\": \"1\",\n  \"min_amount_out\": \"0\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/swap/token-to-token",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "swap", "token-to-token"]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Get Token Balance",
       "request": {
         "method": "GET",
@@ -60,5 +79,9 @@
       "response": []
     }
   ],
-  "variable": [{ "key": "TOKEN_ADDRESS", "value": "0xYOUR_ERC20_TOKEN_ADDRESS" }]
+  "variable": [
+    { "key": "TOKEN_ADDRESS", "value": "0xYOUR_ERC20_TOKEN_ADDRESS" },
+    { "key": "TOKEN_A", "value": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238" },
+    { "key": "TOKEN_B", "value": "0xb4f1737af37711e9a5890d9510c9bb60e170cb0d" }
+  ]
 }

@@ -6,6 +6,7 @@ ETH ↔ ERC20 swap contract and API using **Uniswap V3** (SwapRouter02) on **Eth
 
 - **swapETHForToken(tokenAddress, minAmountOut)** – Send ETH; receive ERC20 (wraps to WETH, then V3 single-hop swap).
 - **swapAllTokenForETH(tokenAddress, minEthOut)** – Sell caller’s full token balance for ETH.
+- **swapTokenForToken(tokenIn, tokenOut, amountIn, minAmountOut)** – Swap one ERC20 for another; path tokenIn → WETH → tokenOut (V3 multi-hop, 0.30% fee each hop).
 
 Pool fee tier: **0.30%** (3000).
 
@@ -74,6 +75,8 @@ npx hardhat verify --network sepolia <SWAPPER_ADDRESS> 0x3bFA4769FB09eefC5a80d6E
   Env: `SWAPPER_ADDRESS`, `TOKEN_ADDRESS`, optional `ETH_AMOUNT`, `MIN_AMOUNT_OUT`.
 - **Sell all:** `npx hardhat run scripts/interact-sell-all-tokens.ts --network sepolia`  
   Env: `SWAPPER_ADDRESS`, `TOKEN_ADDRESS`, optional `MIN_ETH_OUT`.
+- **Token-to-token:** `npx hardhat run scripts/interact-token-to-token.ts --network sepolia`  
+  Env: `SWAPPER_ADDRESS`, `TOKEN_A`, `TOKEN_B`, optional `TOKEN_A_AMOUNT`, `MIN_AMOUNT_OUT`. Both tokens must have a 0.30% WETH pool on Sepolia (e.g. USDC, DAI in `.env.example`).
 - **Balance:** `npx hardhat run scripts/read-token-balance.ts --network sepolia`  
   Env: `TOKEN_ADDRESS`, optional `WALLET_ADDRESS`.
 - **Check pool (WETH/token):** `npx hardhat run scripts/check-pool.ts --network sepolia`  
@@ -87,6 +90,7 @@ Same endpoints as the V2 version:
 |--------|----------|------|
 | POST   | `/api/v1/swap/buy`      | `{ "token_address", "eth_amount" }` |
 | POST   | `/api/v1/swap/sell-all`| `{ "token_address", "min_eth_out"? }` |
+| POST   | `/api/v1/swap/token-to-token` | `{ "token_in", "token_out", "amount_in", "min_amount_out"? }` |
 | GET    | `/api/v1/balance/:tokenAddress` | – |
 
 ```bash
